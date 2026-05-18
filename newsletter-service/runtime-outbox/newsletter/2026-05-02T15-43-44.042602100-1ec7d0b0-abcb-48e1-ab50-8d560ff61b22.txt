@@ -1,0 +1,7 @@
+TO: stutit9815@gmail.com
+SUBJECT: hey did you missed the blog
+
+its still not too late subscribe us for the latest updates
+
+---
+To unsubscribe, click here: http://localhost:8080/api/newsletter/unsubscribe?token=efefc010-54f5-47bf-87e4-3c45dcec000f

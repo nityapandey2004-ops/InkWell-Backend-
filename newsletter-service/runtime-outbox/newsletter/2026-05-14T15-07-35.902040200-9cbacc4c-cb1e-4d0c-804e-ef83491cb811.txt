@@ -1,0 +1,11 @@
+TO: agayushigupta2000@gmail.com
+SUBJECT: New Post: New Start
+
+Hello,
+
+Nitya Pandey has just published a new post: "New Start".
+
+Read it here: http://localhost:5173/blog/50
+
+Best regards,
+InkWell Team

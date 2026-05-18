@@ -1,0 +1,84 @@
+server:
+  port: ${SERVER_PORT:8086}
+
+spring:
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+  application:
+    name: newsletter-service
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/inkwell_newsletter?createDatabaseIfNotExist=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+        format_sql: true
+  mail:
+    host: ${NEWSLETTER_MAIL_HOST:${MAIL_HOST:smtp.gmail.com}}
+    port: ${NEWSLETTER_MAIL_PORT:${MAIL_PORT:587}}
+    username: ${NEWSLETTER_MAIL_USERNAME:${MAIL_USERNAME:your-email@gmail.com}}
+    password: ${NEWSLETTER_MAIL_PASSWORD:${MAIL_PASSWORD:your-app-password}}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+          starttls:
+            enable: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+    register-with-eureka: true
+    fetch-registry: true
+    healthcheck:
+      enabled: true
+  instance:
+    hostname: localhost
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30
+
+logging:
+  level:
+    com.inkwell.newsletter: DEBUG
+  file:
+    name: logs/newsletter-service.log
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+
+management:
+  health:
+    mail:
+      enabled: ${MAIL_HEALTH_ENABLED:false}
+    rabbit:
+      enabled: ${RABBIT_HEALTH_ENABLED:false}
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+app:
+  internal:
+    service-token: ${INTERNAL_SERVICE_TOKEN:inkwell-internal-token}
+  frontend:
+    base-url: ${FRONTEND_BASE_URL:http://192.168.1.9:5173}
+  mail:
+    mode: ${MAIL_MODE:smtp}
+    outbox-dir: ${MAIL_OUTBOX_DIR:runtime-outbox/newsletter}
+    per-message-delay-ms: ${MAIL_PER_MESSAGE_DELAY_MS:1500}
+    from-name: ${MAIL_FROM_NAME:InkWell}

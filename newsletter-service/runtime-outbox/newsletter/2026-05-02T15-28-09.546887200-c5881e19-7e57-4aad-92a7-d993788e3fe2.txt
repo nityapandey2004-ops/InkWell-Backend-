@@ -1,0 +1,7 @@
+TO: nityapandey2004@gmail.com
+SUBJECT: your first interaction
+
+hey how are u all hope u are doing well
+
+---
+To unsubscribe, click here: http://localhost:8080/api/newsletter/unsubscribe?token=a36af7dc-cbb6-4759-82e7-eff62a718a5e

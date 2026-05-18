@@ -1,0 +1,7 @@
+TO: news153103@example.com
+SUBJECT: hey getting bored
+
+read the brand new blogs for free
+
+---
+To unsubscribe, click here: http://localhost:5173/newsletter/unsubscribe/7655f607-d3e8-4ad2-a196-1686c48f53e8

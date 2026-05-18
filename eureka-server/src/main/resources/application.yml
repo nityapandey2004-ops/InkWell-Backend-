@@ -1,0 +1,24 @@
+server:
+  port: ${SERVER_PORT:8761}
+
+spring:
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+  application:
+    name: eureka-server
+
+eureka:
+  instance:
+    hostname: ${EUREKA_INSTANCE_HOSTNAME:localhost}
+  client:
+    # Don't register itself as a client
+    register-with-eureka: false
+    # Don't fetch registry
+    fetch-registry: false
+  server:
+    # Disable self-preservation for development
+    enable-self-preservation: ${EUREKA_SELF_PRESERVATION:false}
+    # Clean up unavailable services quickly
+    eviction-interval-timer-in-ms: 5000

@@ -1,0 +1,76 @@
+server:
+  port: ${SERVER_PORT:8081}
+  forward-headers-strategy: framework
+
+spring:
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:your-google-client-id}
+            client-secret: ${GOOGLE_CLIENT_SECRET:your-google-client-secret}
+            scope: profile, email
+            redirect-uri: ${GOOGLE_REDIRECT_URI:http://localhost:8080/login/oauth2/code/google}
+  application:
+    name: auth-service
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/inkwell_auth?createDatabaseIfNotExist=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+    register-with-eureka: true
+    fetch-registry: true
+    healthcheck:
+      enabled: true
+  instance:
+    hostname: localhost
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30
+
+jwt:
+  secret: ${JWT_SECRET:your-very-long-secret-key}
+  expiration: ${JWT_EXPIRATION:86400000}
+
+logging:
+  file:
+    name: logs/auth-service.log
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+app:
+  frontend:
+    url: ${FRONTEND_URL:http://127.0.0.1:5173}
+  internal:
+    service-token: ${INTERNAL_SERVICE_TOKEN:inkwell-internal-token}
+  seed:
+    admin:
+      enabled: ${ADMIN_SEED_ENABLED:true}
+      username: ${ADMIN_SEED_USERNAME:admin}
+      email: ${ADMIN_SEED_EMAIL:admin@inkwell.local}
+      password: ${ADMIN_SEED_PASSWORD:Admin@12345}
+      full-name: ${ADMIN_SEED_FULL_NAME:InkWell Admin}

@@ -1,0 +1,7 @@
+TO: 0192cs221120@technocratsgroup.edu.in
+SUBJECT: your first interaction
+
+hey how are u all hope u are doing well
+
+---
+To unsubscribe, click here: http://localhost:8080/api/newsletter/unsubscribe?token=34a03418-fa5f-4ec8-9118-b755bef2bc1e

@@ -1,0 +1,7 @@
+TO: stutit9815@gmail.com
+SUBJECT: your first interaction
+
+hey how are u all hope u are doing well
+
+---
+To unsubscribe, click here: http://localhost:8080/api/newsletter/unsubscribe?token=efefc010-54f5-47bf-87e4-3c45dcec000f

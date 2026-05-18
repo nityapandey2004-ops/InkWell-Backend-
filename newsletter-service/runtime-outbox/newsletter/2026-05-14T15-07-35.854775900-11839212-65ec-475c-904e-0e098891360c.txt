@@ -1,0 +1,11 @@
+TO: 0192cs221120@technocratsgroup.edu.in
+SUBJECT: New Post: New Start
+
+Hello,
+
+Nitya Pandey has just published a new post: "New Start".
+
+Read it here: http://localhost:5173/blog/50
+
+Best regards,
+InkWell Team

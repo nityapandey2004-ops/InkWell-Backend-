@@ -1,0 +1,11 @@
+TO: 0192cs221120@technocratsgroup.edu.in
+SUBJECT: New Post: error
+
+Hello,
+
+nitya has just published a new post: "error".
+
+Read it here: http://localhost:5173/blog/51
+
+Best regards,
+InkWell Team

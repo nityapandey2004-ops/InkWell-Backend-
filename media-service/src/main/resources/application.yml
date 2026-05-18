@@ -1,0 +1,68 @@
+server:
+  port: ${SERVER_PORT:8087}
+
+spring:
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+  application:
+    name: media-service
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/inkwell_media?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+        format_sql: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+    register-with-eureka: true
+    fetch-registry: true
+    healthcheck:
+      enabled: true
+  instance:
+    hostname: localhost
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30
+
+# Cloudinary Configuration
+cloudinary:
+  cloud-name: ${MEDIA_CLOUDINARY_CLOUD_NAME:${CLOUDINARY_CLOUD_NAME:${CLOUDINARY_NAME:dwpodortu}}}
+  api-key: ${MEDIA_CLOUDINARY_API_KEY:${CLOUDINARY_API_KEY:893939446568859}}
+  api-secret: ${MEDIA_CLOUDINARY_API_SECRET:${CLOUDINARY_API_SECRET:LfAKq2d28jKcvemTn0atvT2zR9o}}
+
+logging:
+  level:
+    com.inkwell.media: DEBUG
+  file:
+    name: logs/media-service.log
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+app:
+  internal:
+    service-token: ${INTERNAL_SERVICE_TOKEN:inkwell-internal-token}

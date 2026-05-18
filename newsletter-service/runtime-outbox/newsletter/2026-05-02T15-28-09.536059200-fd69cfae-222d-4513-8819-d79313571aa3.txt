@@ -1,0 +1,7 @@
+TO: aviraljain183@gmail.com
+SUBJECT: your first interaction
+
+hey how are u all hope u are doing well
+
+---
+To unsubscribe, click here: http://localhost:8080/api/newsletter/unsubscribe?token=763246ab-8bcc-4a4a-bbb7-eb8cd0b128c0

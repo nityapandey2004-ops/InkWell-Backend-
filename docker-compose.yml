@@ -1,0 +1,309 @@
+x-common-env: &common-env
+  DB_USERNAME: ${DB_USERNAME:-root}
+  DB_PASSWORD: ${DB_PASSWORD:-root}
+  EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+  EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+  FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-your-google-client-id}
+  GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-your-google-client-secret}
+  GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:8080/login/oauth2/code/google}
+  INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-inkwell-internal-token}
+  JAVA_OPTS: ${JAVA_OPTS:--XX:MaxRAMPercentage=75.0}
+  JWT_EXPIRATION: ${JWT_EXPIRATION:-86400000}
+  JWT_SECRET: ${JWT_SECRET:-change-this-secret}
+  MAIL_FROM_NAME: ${MAIL_FROM_NAME:-InkWell}
+  MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+  MAIL_MODE: ${MAIL_MODE:-smtp}
+  MAIL_PASSWORD: ${MAIL_PASSWORD:-your-app-password}
+  MAIL_PORT: ${MAIL_PORT:-587}
+  MAIL_USERNAME: ${MAIL_USERNAME:-your-email@gmail.com}
+  SPRING_RABBITMQ_HOST: rabbitmq
+
+x-spring-healthcheck: &spring-healthcheck
+  interval: 15s
+  timeout: 5s
+  retries: 12
+  start_period: 60s
+  test: ["CMD-SHELL", "wget -q --spider http://localhost:$${SERVER_PORT}/actuator/health || exit 1"]
+
+services:
+  redis:
+    image: redis:7-alpine
+    command: redis-server --save 60 1 --loglevel warning
+    expose:
+      - "6379"
+    healthcheck:
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      test: ["CMD", "redis-cli", "ping"]
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    expose:
+      - "5672"
+      - "15672"
+    restart: unless-stopped
+
+  eureka-server:
+    image: ${IMAGE_PREFIX:-inkwell}/eureka-server:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: eureka-server
+        SERVICE_PORT: 8761
+    environment:
+      JAVA_OPTS: ${JAVA_OPTS:--XX:MaxRAMPercentage=75.0}
+      SERVER_PORT: 8761
+    expose:
+      - "8761"
+    healthcheck:
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 45s
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8761/ || exit 1"]
+    restart: unless-stopped
+
+  auth-service:
+    image: ${IMAGE_PREFIX:-inkwell}/auth-service:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: auth-service
+        SERVICE_PORT: 8081
+    env_file:
+      - .env
+    environment:
+      <<: *common-env
+      DB_URL: jdbc:mysql://host.docker.internal:3306/inkwell_auth?createDatabaseIfNotExist=true&serverTimezone=UTC
+      SERVER_PORT: 8081
+    expose:
+      - "8081"
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+    restart: unless-stopped
+
+  post-service:
+    image: ${IMAGE_PREFIX:-inkwell}/post-service:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: post-service
+        SERVICE_PORT: 8082
+    env_file:
+      - .env
+    environment:
+      <<: *common-env
+      DB_URL: jdbc:mysql://host.docker.internal:3306/inkwell_posts?createDatabaseIfNotExist=true&serverTimezone=UTC
+      SERVER_PORT: 8082
+      SPRING_DATA_REDIS_HOST: redis
+    expose:
+      - "8082"
+    depends_on:
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_started
+      eureka-server:
+        condition: service_healthy
+    restart: unless-stopped
+
+  category-service:
+    image: ${IMAGE_PREFIX:-inkwell}/category-service:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: category-service
+        SERVICE_PORT: 8083
+    env_file:
+      - .env
+    environment:
+      <<: *common-env
+      DB_URL: jdbc:mysql://host.docker.internal:3306/inkwell_categories?createDatabaseIfNotExist=true&serverTimezone=UTC
+      SERVER_PORT: 8083
+    expose:
+      - "8083"
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+    restart: unless-stopped
+
+  comment-service:
+    image: ${IMAGE_PREFIX:-inkwell}/comment-service:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: comment-service
+        SERVICE_PORT: 8084
+    env_file:
+      - .env
+    environment:
+      <<: *common-env
+      DB_URL: jdbc:mysql://host.docker.internal:3306/inkwell_comments?createDatabaseIfNotExist=true&serverTimezone=UTC
+      SERVER_PORT: 8084
+    expose:
+      - "8084"
+    depends_on:
+      rabbitmq:
+        condition: service_started
+      eureka-server:
+        condition: service_healthy
+    restart: unless-stopped
+
+  notification-service:
+    image: ${IMAGE_PREFIX:-inkwell}/notification-service:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: notification-service
+        SERVICE_PORT: 8085
+    env_file:
+      - .env
+    environment:
+      <<: *common-env
+      DB_URL: jdbc:mysql://host.docker.internal:3306/inkwell_notifications?createDatabaseIfNotExist=true&serverTimezone=UTC
+      SERVER_PORT: 8085
+    expose:
+      - "8085"
+    depends_on:
+      rabbitmq:
+        condition: service_started
+      eureka-server:
+        condition: service_healthy
+    restart: unless-stopped
+
+  newsletter-service:
+    image: ${IMAGE_PREFIX:-inkwell}/newsletter-service:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: newsletter-service
+        SERVICE_PORT: 8086
+    env_file:
+      - .env
+    environment:
+      <<: *common-env
+      DB_URL: jdbc:mysql://host.docker.internal:3306/inkwell_newsletter?createDatabaseIfNotExist=true&serverTimezone=UTC
+      SERVER_PORT: 8086
+    expose:
+      - "8086"
+    depends_on:
+      rabbitmq:
+        condition: service_started
+      eureka-server:
+        condition: service_healthy
+    restart: unless-stopped
+
+  media-service:
+    image: ${IMAGE_PREFIX:-inkwell}/media-service:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: media-service
+        SERVICE_PORT: 8087
+    env_file:
+      - .env
+    environment:
+      <<: *common-env
+      DB_URL: jdbc:mysql://host.docker.internal:3306/inkwell_media?createDatabaseIfNotExist=true&serverTimezone=UTC
+      SERVER_PORT: 8087
+    expose:
+      - "8087"
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+    restart: unless-stopped
+
+  audit-service:
+    image: ${IMAGE_PREFIX:-inkwell}/audit-service:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: audit-service
+        SERVICE_PORT: 8088
+    env_file:
+      - .env
+    environment:
+      <<: *common-env
+      DB_URL: jdbc:mysql://host.docker.internal:3306/inkwell_audit?createDatabaseIfNotExist=true&serverTimezone=UTC
+      SERVER_PORT: 8088
+    expose:
+      - "8088"
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+    restart: unless-stopped
+
+  payment-service:
+    image: ${IMAGE_PREFIX:-inkwell}/payment-service:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: payment-service
+        SERVICE_PORT: 8089
+    env_file:
+      - .env
+    environment:
+      <<: *common-env
+      DB_URL: jdbc:mysql://host.docker.internal:3306/inkwell_payment?createDatabaseIfNotExist=true&serverTimezone=UTC
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-your-razorpay-key-id}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-your-razorpay-key-secret}
+      SERVER_PORT: 8089
+    expose:
+      - "8089"
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+    restart: unless-stopped
+
+  gateway-api:
+    image: ${IMAGE_PREFIX:-inkwell}/gateway-api:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: gateway-api
+        SERVICE_PORT: 8080
+    env_file:
+      - .env
+    environment:
+      <<: *common-env
+      SERVER_PORT: 8080
+    ports:
+      - "8080:8080"
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+      post-service:
+        condition: service_started
+      category-service:
+        condition: service_started
+      comment-service:
+        condition: service_started
+      notification-service:
+        condition: service_started
+      newsletter-service:
+        condition: service_started
+      media-service:
+        condition: service_started
+      audit-service:
+        condition: service_started
+      payment-service:
+        condition: service_started
+    healthcheck: *spring-healthcheck
+    restart: unless-stopped

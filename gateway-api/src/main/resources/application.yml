@@ -1,0 +1,214 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+  application:
+    name: gateway-api
+  cloud:
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins:
+              - ${FRONTEND_URL:http://localhost:5173}
+              - http://localhost:5173
+              - http://127.0.0.1:5173
+              - http://localhost:5174
+              - http://127.0.0.1:5174
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        # Sitemap Route
+        - id: sitemap
+          uri: lb://POST-SERVICE
+          predicates:
+            - Path=/sitemap.xml
+          filters:
+            - RewritePath=/sitemap.xml, /api/posts/sitemap.xml
+            
+        # Auth Service Routes
+        - id: auth-service
+          uri: lb://AUTH-SERVICE
+          predicates:
+            - Path=/api/auth/**
+
+        - id: auth-service-docs
+          uri: lb://AUTH-SERVICE
+          predicates:
+            - Path=/v3/api-docs/auth-service
+          filters:
+            - RewritePath=/v3/api-docs/auth-service, /v3/api-docs
+
+        - id: auth-oauth2
+          uri: lb://AUTH-SERVICE
+          predicates:
+            - Path=/oauth2/**,/login/oauth2/**
+          filters:
+            - PreserveHostHeader
+          
+        # Post Service Routes
+        - id: post-service
+          uri: lb://POST-SERVICE
+          predicates:
+            - Path=/api/posts/**
+
+        - id: post-service-docs
+          uri: lb://POST-SERVICE
+          predicates:
+            - Path=/v3/api-docs/post-service
+          filters:
+            - RewritePath=/v3/api-docs/post-service, /v3/api-docs
+          
+        # Comment Service Routes
+        - id: comment-service
+          uri: lb://COMMENT-SERVICE
+          predicates:
+            - Path=/api/comments/**
+
+        - id: comment-service-docs
+          uri: lb://COMMENT-SERVICE
+          predicates:
+            - Path=/v3/api-docs/comment-service
+          filters:
+            - RewritePath=/v3/api-docs/comment-service, /v3/api-docs
+          
+        # Category & Tag Service Routes
+        - id: category-service
+          uri: lb://CATEGORY-SERVICE
+          predicates:
+            - Path=/api/categories/**,/api/tags/**
+
+        - id: category-service-docs
+          uri: lb://CATEGORY-SERVICE
+          predicates:
+            - Path=/v3/api-docs/category-service
+          filters:
+            - RewritePath=/v3/api-docs/category-service, /v3/api-docs
+          
+        # Media Service Routes
+        - id: media-service
+          uri: lb://MEDIA-SERVICE
+          predicates:
+            - Path=/api/media/**
+
+        - id: media-service-docs
+          uri: lb://MEDIA-SERVICE
+          predicates:
+            - Path=/v3/api-docs/media-service
+          filters:
+            - RewritePath=/v3/api-docs/media-service, /v3/api-docs
+          
+        # Newsletter Service Routes
+        - id: newsletter-service
+          uri: lb://NEWSLETTER-SERVICE
+          predicates:
+            - Path=/api/newsletter/**
+
+        - id: newsletter-service-docs
+          uri: lb://NEWSLETTER-SERVICE
+          predicates:
+            - Path=/v3/api-docs/newsletter-service
+          filters:
+            - RewritePath=/v3/api-docs/newsletter-service, /v3/api-docs
+          
+        # Notification Service Routes
+        - id: notification-service
+          uri: lb://NOTIFICATION-SERVICE
+          predicates:
+            - Path=/api/notifications/**
+
+        - id: notification-service-docs
+          uri: lb://NOTIFICATION-SERVICE
+          predicates:
+            - Path=/v3/api-docs/notification-service
+          filters:
+            - RewritePath=/v3/api-docs/notification-service, /v3/api-docs
+          
+        # Payment Service Routes
+        - id: payment-service
+          uri: lb://PAYMENT-SERVICE
+          predicates:
+            - Path=/api/payments/**
+
+        - id: payment-service-docs
+          uri: lb://PAYMENT-SERVICE
+          predicates:
+            - Path=/v3/api-docs/payment-service
+          filters:
+            - RewritePath=/v3/api-docs/payment-service, /v3/api-docs
+
+        # Audit Service Routes
+        - id: audit-service
+          uri: lb://AUDIT-SERVICE
+          predicates:
+            - Path=/api/audit-logs/**
+
+        - id: audit-service-docs
+          uri: lb://AUDIT-SERVICE
+          predicates:
+            - Path=/v3/api-docs/audit-service
+          filters:
+            - RewritePath=/v3/api-docs/audit-service, /v3/api-docs
+            
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+    fetch-registry: true
+    register-with-eureka: true
+    registry-fetch-interval-seconds: 5
+    healthcheck:
+      enabled: true
+  instance:
+    hostname: localhost
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30
+
+logging:
+  file:
+    name: logs/gateway-api.log
+
+springdoc:
+  swagger-ui:
+    urls:
+      - name: Auth Service
+        url: /v3/api-docs/auth-service
+      - name: Post Service
+        url: /v3/api-docs/post-service
+      - name: Comment Service
+        url: /v3/api-docs/comment-service
+      - name: Category Service
+        url: /v3/api-docs/category-service
+      - name: Media Service
+        url: /v3/api-docs/media-service
+      - name: Newsletter Service
+        url: /v3/api-docs/newsletter-service
+      - name: Notification Service
+        url: /v3/api-docs/notification-service
+      - name: Payment Service
+        url: /v3/api-docs/payment-service
+      - name: Audit Service
+        url: /v3/api-docs/audit-service
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
